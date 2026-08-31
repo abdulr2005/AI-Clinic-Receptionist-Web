@@ -1,0 +1,5 @@
+import type { ParsedAgentResponse } from '../types'
+const FAILURE=/(?:unavailable|not available|invalid|past date|already booked|double book|conflict|not found|cannot|can't|failed|خطأ|غير متاح|غير متوف|غير صالح|الماضي|محجوز|تعارض|لم يتم العثور|لا يمكن)/i
+export function extractBookingReference(output:string){return output.match(/\bXYZ-\d{7}\b/i)?.[0].toUpperCase()}
+function field(output:string,labels:string[]){for(const label of labels){const escaped=label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const match=output.match(new RegExp(`(?:${escaped})\\s*[:：-]?\\s*([^\\n\\r]+)`,'i'));if(match?.[1])return match[1].trim().replace(/[✅✓]+$/,'').trim()}return undefined}
+export function parseAgentResponse(output:string):ParsedAgentResponse{return{output,reference:extractBookingReference(output),department:field(output,['Department','القسم']),date:field(output,['Date','التاريخ']),time:field(output,['Time','الوقت']),isFailure:FAILURE.test(output),isCancellation:/(?:cancelled|canceled|تم إلغاء|أُلغي|الغي)/i.test(output),isReschedule:/(?:rescheduled|changed|تم تغيير|تم تعديل)/i.test(output)}}
